@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanban Sprint Rodameet (plantilla)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,500;0,700;1,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: taller de equipo, directo y con energía de salida en moto
+   IDEA: el tablero como cuadro de mandos de una quedada: asfalto negro, marcas en naranja-rojo
+   PICTURE: el propio tablero de cuatro columnas, con carga de horas por persona arriba
+   COLOUR/TYPE: negro asfalto, degradado naranja→rojo del logo, acentos azul/violeta/verde de los iconos; Poppins itálica + Inter
+   LAYOUT: cabecera con logo y días, barras de carga, tablero, Daily y burndown debajo */
+:root{color-scheme:dark;--bg:#0b0b0d;--panel:#151518;--card:#1e1e23;--line:#2c2c33;--ink:#f4f4f6;--mute:#a3a3ad;--o:#ff8a00;--r:#f0143c;--grad:linear-gradient(90deg,#ff8a00,#ff4d1f 55%,#f0143c);--blue:#3d7bff;--vio:#8b5cf6;--green:#1fae5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--o);outline-offset:2px}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn:hover{border-color:var(--o)}
+.btn.hot{background:var(--grad);border:0;color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;padding:18px max(4vw,14px) 14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:12px;align-items:center;flex:1 1 280px}
+.brand img{width:56px;height:56px;border-radius:12px}
+.brand h1{font-size:clamp(22px,3vw,30px);font-style:italic;font-weight:800}
+.brand h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button{min-width:64px;padding:0 12px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.view{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.view button{min-height:40px;padding:0 14px;border:0;background:var(--panel);font-weight:600}.view button[aria-pressed=true]{background:#f4f4f6;color:#0b0b0d}
+.board.ro .card{cursor:default}.board.ro .mv,.board.ro .hrs input{opacity:.45;pointer-events:none}.rotag{display:none;margin:0 max(4vw,14px);padding:8px 12px;border-radius:10px;background:#1b2340;border:1px solid #3d7bff66;font-size:13px}.rotag.on{display:block}
+.days button[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#fff}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<header class="top">
+  <div class="brand">
+    <img alt="Logo de Rodameet" src="data:image/webp;base64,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">
+    <div><h1>Roda<span>meet</span> · Kanban Sprint 1</h1><p>Equipo The Bugers · 5 jornadas de 8 h · 40 h por desarrollador · 114 h comprometidas de 160</p></div>
+  </div>
+  <nav class="days" id="days" aria-label="Jornada"></nav>
+  <div class="view" id="view" role="group" aria-label="Momento del día"><button data-v="inicio">Inicio del día</button><button data-v="cierre">Cierre del día</button></div>
+  <div class="tools"><button class="btn hot" id="addBtn">+ Nueva tarea</button><button class="btn" id="dataBtn">Guardar / cargar</button></div>
+</header>
+
+<style>
+.load{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;padding:16px max(4vw,14px) 4px}
+.who{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.who b{font-family:Poppins;font-size:15px}
+.who .n{float:right;color:var(--mute);font-size:13px;white-space:nowrap}
+.bar{height:8px;border-radius:9px;background:#26262c;margin-top:8px;overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:9px}
+.who small{display:block;color:var(--mute);font-size:12px;margin-top:6px}
+.over{color:#ff6b7f!important}
+</style>
+<section class="load" id="load" aria-label="Carga por persona"></section>
+
+<style>
+.board{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:14px;padding:14px max(4vw,14px);overflow-x:auto}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;min-height:300px}
+.col header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.col header h2{font-size:16px;font-weight:700}
+.col header .c{margin-left:auto;color:var(--mute);font-size:13px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%}
+.list{flex:1;padding:10px;display:flex;flex-direction:column;gap:10px}
+.col.drop{border-color:var(--o);box-shadow:0 0 0 2px #ff8a0040 inset}
+.empty{color:var(--mute);font-size:13px;text-align:center;padding:24px 8px;border:1px dashed var(--line);border-radius:12px}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:12px;padding:10px 12px;cursor:grab}
+.card.drag{opacity:.4}
+.card .h{display:flex;gap:8px;align-items:baseline}
+.card .id{white-space:nowrap;font-family:Poppins;font-weight:700;font-size:13px;color:var(--pc)}
+.card .el{color:var(--mute);font-size:12px;margin-left:auto;text-align:right}
+.card p{margin:4px 0 6px;font-weight:500}
+.card .dep{font-size:12px;color:var(--mute)}
+.hrs{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.hrs label{font-size:12px;color:var(--mute)}
+.hrs input{width:64px;min-height:34px;border-radius:8px;border:1px solid var(--line);background:#121215;padding:0 8px;text-align:right}
+.hrs .of{font-size:13px;white-space:nowrap}
+.mv{display:flex;gap:4px;margin-left:auto}
+.mv button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:#121215;font-size:14px}
+.mv button:hover{border-color:var(--o)}
+.card .bar{height:5px;margin-top:8px}
+</style>
+<p class="rotag" id="rotag"></p>
+<main class="board" id="board"></main>
+
+<style>
+.foot{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;padding:4px max(4vw,14px) 32px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.box h3{font-size:16px;margin-bottom:8px}
+.box textarea{width:100%;min-height:130px;border-radius:10px;border:1px solid var(--line);background:#121215;padding:10px;font-size:15px;resize:vertical}
+.burn{display:flex;gap:10px;align-items:flex-end;height:150px;padding-top:8px}
+.burn div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:12px;color:var(--mute)}
+.burn i{display:block;width:100%;max-width:46px;border-radius:8px 8px 3px 3px;background:var(--grad)}
+.burn i.cur{outline:2px solid #fff}
+.burn b{color:var(--ink);font-size:13px}
+.hint{color:var(--mute);font-size:12px;margin:8px 0 0}
+@media(max-width:700px){.foot{grid-template-columns:1fr}}
+</style>
+<section class="foot">
+  <div class="box"><h3 id="noteT">Notas de la Daily</h3><textarea id="note" placeholder="Qué se hizo ayer, qué se hará hoy, impedimentos…"></textarea></div>
+  <div class="box"><h3>Horas restantes por jornada</h3><div class="burn" id="burn"></div><p class="hint" id="burnInfo"></p><p class="hint">Restante = horas estimadas (con las horas extra desde el día en que aparecen) − horas hechas al cierre de cada jornada.</p></div>
+</section>
+
+<style>
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);width:min(520px,94vw);padding:20px}
+dialog::backdrop{background:#000b}
+dialog h3{font-size:20px;margin-bottom:12px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.f .w{grid-column:1/-1}
+.f input,.f select,dialog textarea{min-height:42px;border-radius:10px;border:1px solid var(--line);background:#121215;padding:0 10px;font-size:16px;color:var(--ink)}
+dialog textarea{width:100%;min-height:180px;padding:10px;font:13px/1.4 ui-monospace,monospace}
+.act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.btn.del{border-color:#f0143c80;color:#ff6b7f;margin-right:auto}
+.msg{font-size:13px;color:var(--mute);min-height:18px;margin-top:6px}
+</style>
+<dialog id="dlg"><form id="form" method="dialog">
+  <h3 id="dlgT">Nueva tarea</h3>
+  <div class="f">
+    <label>ID<input id="fId" required placeholder="PB03-T6"></label>
+    <label>Elemento<input id="fEl" required placeholder="PB-03 Tria la teua ruta" list="els"></label>
+    <label class="w">Tarea<input id="fT" required></label>
+    <label>Responsable<select id="fWho"></select></label>
+    <label>Horas estimadas<input id="fEst" type="number" min="0" step="0.5" required></label>
+    <label>Horas imprevistas<input id="fEx" type="number" min="0" step="0.5" placeholder="0"></label>
+    <label>Desde el día<input id="fExd" type="number" min="1" max="5" step="1" placeholder="1"></label>
+    <label class="w">Depende de<input id="fDep" placeholder="PB03-T5, PB02-T4"></label>
+  </div>
+  <datalist id="els"></datalist>
+  <div class="act"><button type="button" class="btn del" id="fDel">Eliminar tarea</button><button type="button" class="btn" id="fCancel">Cancelar</button><button class="btn hot">Guardar</button></div>
+</form></dialog>
+
+<dialog id="dlg2">
+  <h3>Guardar / cargar el tablero</h3>
+  <p class="hint" style="margin:0 0 8px">El tablero se guarda en este navegador. Para pasárselo al equipo, copia el texto y que lo peguen aquí con «Cargar».</p>
+  <textarea id="json"></textarea>
+  <div class="msg" id="msg"></div>
+  <div class="act"><button class="btn del" id="reset">Volver al Sprint original</button><button class="btn" id="copy">Copiar</button><button class="btn" id="load2">Cargar</button><button class="btn hot" id="close2">Cerrar</button></div>
+</dialog>
+
+<script>
+{
+const COLS=[['p','Pendiente','#a3a3ad'],['g','En progreso','#3d7bff'],['r','En revisión','#8b5cf6'],['f','Finalizado','#1fae5b']];
+const PEOPLE={'Juan Clemente':'#ff8a00','Mariano Fons':'#3d7bff','Desarrollador 3':'#c084fc','Desarrollador 4':'#f0143c'};
+const LEFT={};
+const CAP=40, KEY='rodameet-kanban-plantilla-v1';
+// est = horas de la Pila del Sprint (punto 3.3); ex = horas imprevistas que aparecen el día exd
+const T=(id,el,t,who,est,dep,o={})=>({id,el,t,who,est,dep,ex:0,exd:1,...o});
+const BASE=[
+T('PB01-T1','PB-01 Pantalla de entrada','Maquetación de la pantalla de entrada y estilo base','Juan Clemente',4,'— (punto de partida)'),
+T('PB02-T1','PB-02 Registro y sesión','Tabla usuaris y usuarios de prueba con contraseña cifrada','Mariano Fons',6,'Esquema acordado en la Planning'),
+T('PB05-T1','PB-05 Crear salida','Tabla salidas con datos de prueba propios (usuario, rutas y salidas)','Desarrollador 3',6,'Esquema acordado en la Planning'),
+T('PB03-T1','PB-03 Tria la teua ruta','Tabla rutas y rutas de prueba con fechas futuras','Juan Clemente',6,'Esquema acordado en la Planning'),
+T('PB02-T2','PB-02 Registro y sesión','Maquetación del alta y de recuperar contraseña','Mariano Fons',5,'PB02-T1, PB01-T1 (estilo base)'),
+T('PB05-T2','PB-05 Crear salida','Formulario «Crear salida» con selector de rutas','Desarrollador 3',8,'PB05-T1, PB01-T1 (estilo base)'),
+T('PB03-T2','PB-03 Tria la teua ruta','Maquetación del listado de rutas','Juan Clemente',8,'PB03-T1, PB01-T1 (estilo base)'),
+T('PB02-T3','PB-02 Registro y sesión','Registro de usuario con validación y contraseña cifrada','Mariano Fons',8,'PB02-T1, PB02-T2'),
+T('PB05-T3','PB-05 Crear salida','Validación y guardado de la salida','Desarrollador 4',12,'PB05-T1, PB05-T2'),
+T('PB01-T2','PB-01 Pantalla de entrada','Navegación: enlaces a recuperar contraseña y registro, envío al inicio de sesión','Mariano Fons',2,'PB01-T1, PB02-T2 (pantallas destino)'),
+T('PB02-T4','PB-02 Registro y sesión','Inicio de sesión, redirección al listado y comprobación de sesión reutilizable','Mariano Fons',10,'PB02-T3, PB01-T2'),
+T('PB03-T3','PB-03 Tria la teua ruta','Listado desde la base de datos y enlace a «Detalls»','Juan Clemente',10,'PB03-T2, PB05-T1 (fecha de la próxima salida)'),
+T('PB05-T4','PB-05 Crear salida','Ficha «Detalls de la teua ruta»','Desarrollador 3',6,'PB05-T3'),
+T('PB02-T5','PB-02 Registro y sesión','Integración, entrega de la comprobación de sesión y pruebas','Desarrollador 3',4,'PB02-T4'),
+T('PB03-T4','PB-03 Tria la teua ruta','Estados de la lista y prueba en móvil','Juan Clemente',6,'PB03-T3'),
+T('PB05-T5','PB-05 Crear salida','Integración, botón «Crear eixida» en el listado y pruebas','Desarrollador 4',7,'PB05-T4, PB02-T4 (sesión), PB03-T3 (catálogo real y listado)'),
+T('PB03-T5','PB-03 Tria la teua ruta','Integración y pruebas','Juan Clemente',6,'PB03-T4, PB02-T4 (sesión), PB05-T4 (ficha de «Detalls»)')];
+
+// Estado del tablero al cierre de cada jornada (punto 4.2)
+const T1=['PB01-T1','PB02-T1','PB05-T1','PB03-T1'];
+const mk=(cols,done,note)=>{const col={};for(const[k,ids]of Object.entries(cols))for(const id of ids)col[id]=k;return{col,done,note}};
+const full=ids=>Object.fromEntries(ids.map(id=>{const t=BASE.find(x=>x.id===id);return[id,t.est+t.ex]}));
+const DONE4=[...T1,'PB02-T2','PB03-T2','PB05-T2','PB05-T3'];
+const DONE5=[...DONE4,'PB02-T3','PB03-T3','PB02-T4','PB01-T2','PB05-T4','PB03-T4'];
+const PLAN={
+1:mk({r:T1},full(T1),
+`Daily (10 min): punto de partida del Sprint y reparto de las tareas T1. Se congela el esquema de la base de datos.
+Plan: todos arrancan su T1. El Desarrollador 4 apoya en la carga de datos de prueba.
+Impedimentos: ninguno.
+Horas: 7 h por persona + 1 h de Sprint Planning → 28 h de equipo.
+Cierre: las cuatro T1 acabadas y a la espera de revisión.`),
+2:mk({f:T1,g:['PB03-T2','PB02-T2','PB05-T2','PB05-T3']},{...full(T1),'PB03-T2':2,'PB02-T2':2,'PB05-T2':2,'PB05-T3':2},
+`Daily (10 min): T1 acabada, pendiente de comprobar; se reparte la T2. El Desarrollador 4 arranca PB05-T3.
+Impedimentos: hacia las 13:00 caen los servidores del proveedor de alojamiento. Sin base de datos ni repositorio hasta mañana.
+Decisiones: 1 h por persona para validar y cerrar la ola T1. El Scrum Master abre incidencia con el proveedor. El PO no recorta el objetivo: lo revisará el día 4.
+Horas: 3 h por persona antes de la caída → 12 h de trabajo y 20 h perdidas. PB02-T2 pasa a 4+1 h.
+Cierre: T1 en Finalizado y la T2 a medias.`),
+3:mk({f:T1,r:['PB02-T2','PB03-T2','PB05-T2','PB05-T3'],g:['PB02-T3','PB03-T3','PB02-T4']},{...full(T1),'PB02-T2':5,'PB03-T2':8,'PB05-T2':8,'PB05-T3':12,'PB02-T3':3,'PB03-T3':1,'PB02-T4':1},
+`Daily (1 h): se alarga una hora para replanificar tras la caída de los servidores.
+Plan: terminar la T2 y pasarla a Finalizado, e iniciar la T3.
+Impedimentos: cada persona pierde 1 h por la Daily extendida. El Scrum Master dedica 2 h a contactar con el dueño de los servidores. PB05-T3 pasa a 10+2 h por la gestión de la caída.
+Horas: 7 h por persona → 28 h de equipo y 4 h perdidas.`),
+4:mk({f:DONE4,r:['PB02-T3'],g:['PB03-T3','PB02-T4']},{...full(DONE4),'PB02-T3':8,'PB03-T3':9,'PB02-T4':4},
+`Daily (10 min): el Scrum Master informa de que Mariano Fons deja el proyecto; hoy es su último día.
+Plan: cerrar la última tarea de T2 y avanzar la T3.
+Impedimentos: Mariano deja PB02-T4 a 6 h de terminar y PB02-T5 sin empezar.
+Decisiones: se contrata un sustituto que se incorpora el día 5. El Desarrollador 3 asume PB02-T4 y PB02-T5. El PO da prioridad a cerrar T3 y T4.
+Horas: 8 h por persona → 32 h de equipo. Acumulado: 100 h productivas de 160.`),
+5:mk({f:DONE5},full(DONE5),
+`Daily (10 min): se presenta al relevo de Mariano Fons, se revisa el cierre de T3 y T4 y se acuerda pasar la T5 a la semana siguiente.
+Impedimentos: Juan Clemente dedica unas 2 h a poner al día al relevo, que rinde la mitad de su jornada. El Desarrollador 3 asume las 6 h que quedaban de PB02-T4.
+Decisiones: T5 a la semana siguiente; Juan Clemente, mentor del nuevo compañero.
+Horas: 32 h − 2 h de tutoría − 4 h de rodaje del relevo → 26 h productivas. Acumulado: 126 h de 160.
+Cierre: olas T3 y T4 terminadas; la T5 no se ha empezado (PB02-T5, PB03-T5, PB05-T5).`)};
+
+const fresh=()=>({tasks:BASE.map(t=>({...t})),days:{1:{col:{},done:{},note:''}},day:1});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.tasks||!S.days)S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(Math.round(n*10)/10).toString().replace('.',',');
+const $=id=>document.getElementById(id);
+const exOn=(t,d)=>(+t.ex||0)&&d>=(+t.exd||1)?+t.ex:0;
+const estOn=(t,d)=>+t.est+exOn(t,d);
+const estTxt=(t,d)=>exOn(t,d)?`${fmt(t.est)}+${fmt(exOn(t,d))}`:fmt(t.est);
+const ownerOn=(t,d)=>t.re&&d>=t.re[0]?t.re[1]:t.who;
+
+function dayState(d){
+  if(!S.days[d]){let p=d-1;while(p>0&&!S.days[p])p--;const prev=S.days[p]||{col:{},done:{}};S.days[d]={col:{...prev.col},done:{...prev.done},note:''}}
+  return S.days[d];
+}
+const colOf=(D,id)=>D.col[id]||'p';
+const doneOf=(D,id)=>+D.done[id]||0;
+
+function render(){
+  const d=S.day,ini=S.view==='inicio',dd=ini?d-1:d,D=ini?(d>1?dayState(d-1):{col:{},done:{}}):dayState(d);
+  document.querySelectorAll('#view [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(ini?'inicio':'cierre')));
+  $('board').classList.toggle('ro',ini);$('rotag').classList.toggle('on',ini);
+  $('rotag').textContent=ini?`Inicio del día ${d}: el tablero tal como quedó ${d>1?'al cierre del día '+(d-1):'tras la Sprint Planning, sin nada empezado'}. Solo lectura: para mover tarjetas o apuntar horas, pasa a «Cierre del día».`:'';
+  $('days').innerHTML=[1,2,3,4,5].map(x=>`<button data-d="${x}" aria-pressed="${x==d}">Día ${x}</button>`).join('');
+  $('load').innerHTML=Object.entries(PEOPLE).map(([p,c])=>{
+    const ts=S.tasks.filter(t=>ownerOn(t,d)===p),base=ts.reduce((a,t)=>a+ +t.est,0),ex=ts.reduce((a,t)=>a+exOn(t,dd),0),est=base+ex,dn=ts.reduce((a,t)=>a+doneOf(D,t.id),0);
+    const fin=ts.filter(t=>colOf(D,t.id)==='f').length,gone=LEFT[p]&&d>LEFT[p];
+    return `<div class="who"${gone?' style="opacity:.55"':''}><b style="color:${c}">${esc(p)}</b><span class="n ${est>CAP?'over':''}">${fmt(base)}${ex?' + '+fmt(ex):''} / ${CAP} h</span>
+    <div class="bar" title="Estimado sobre capacidad"><i style="width:${Math.min(100,est/CAP*100)}%;background:${c}55"></i><i style="width:${Math.min(100,dn/CAP*100)}%;background:${c}"></i></div>
+    <small>${fmt(dn)} h hechas · ${fin} de ${ts.length} tareas finalizadas${ex?` · ${fmt(ex)} h imprevistas`:''}${est>CAP?' · supera la capacidad':''}${gone?' · dejó el proyecto el día '+LEFT[p]:''}${LEFT[p]&&d===LEFT[p]?' · último día':''}</small></div>`}).join('');
+  $('board').innerHTML=COLS.map(([k,n,c])=>{
+    const ts=S.tasks.filter(t=>colOf(D,t.id)===k),h=ts.reduce((a,t)=>a+estOn(t,dd),0);
+    return `<section class="col" data-col="${k}"><header><span class="dot" style="background:${c}"></span><h2>${n}</h2><span class="c">${ts.length} · ${fmt(h)} h</span></header>
+    <div class="list">${ts.length?ts.map(t=>card(t,D,k,d,dd)).join(''):(ini?'<div class="empty">Sin tareas</div>':'<div class="empty">Arrastra aquí una tarea</div>')}</div></section>`}).join('');
+  $('noteT').textContent=`Notas de la Daily · Día ${d}`;
+  $('note').value=dayState(d).note||'';fitNote();
+  const tot=S.tasks.reduce((a,t)=>a+ +t.est,0);
+  const mx=Math.max(tot,S.tasks.reduce((a,t)=>a+estOn(t,5),0));
+  $('burn').innerHTML=`<div><b>${fmt(tot)}</b><i class="${ini&&d===1?'cur':''}" style="height:${tot/mx*100}%;background:#3a3a42"></i>Inicio</div>`+[1,2,3,4,5].map(x=>{
+    const X=S.days[x];if(!X)return `<div><b>—</b><i style="height:0"></i>Día ${x}</div>`;
+    const rest=Math.max(0,S.tasks.reduce((a,t)=>a+Math.max(0,estOn(t,x)-doneOf(X,t.id)),0));
+    return `<div><b>${fmt(rest)}</b><i class="${x==dd?'cur':''}" style="height:${mx?rest/mx*100:0}%"></i>Día ${x}</div>`}).join('');
+  const fin=S.tasks.reduce((a,t)=>a+estOn(t,5),0),last=S.days[5]?S.tasks.reduce((a,t)=>a+Math.max(0,estOn(t,5)-doneOf(S.days[5],t.id)),0):null;
+  $('burnInfo').innerHTML=`Plan: <b>${fmt(tot)} h</b> · con horas extra: <b>${fmt(fin)} h</b> (+${fmt(fin-tot)} h)${last!=null?` · sin terminar al cierre del Sprint: <b>${fmt(last)} h</b>`:''}`;
+  save();
+}
+function card(t,D,k,d,dd){
+  const who=ownerOn(t,d),c=PEOPLE[who]||'#a3a3ad',dn=doneOf(D,t.id),e=estOn(t,dd),i=COLS.findIndex(x=>x[0]===k);
+  const whoTxt=who!==t.who?`${who} (antes ${t.who})`:(t.re?`${who} · pasa al ${t.re[1]} el día ${t.re[0]}`:who);
+  return `<article class="card" draggable="${S.view!=='inicio'}" data-id="${esc(t.id)}" style="--pc:${c}">
+  <div class="h"><span class="id">${esc(t.id)}</span><span class="el">${esc(t.el)}</span></div>
+  <p>${esc(t.t)}</p><div class="dep">${esc(whoTxt)} · depende de: ${esc(t.dep||'—')}</div>
+  <div class="bar"><i style="width:${e?Math.min(100,dn/e*100):0}%;background:${c}"></i></div>
+  <div class="hrs"><label for="h-${esc(t.id)}">Hechas</label><input id="h-${esc(t.id)}" data-h="${esc(t.id)}" type="number" min="0" step="0.5" value="${dn}" ${S.view==='inicio'?'disabled':''}><span class="of">/ ${estTxt(t,dd)} h</span>
+  <span class="mv"><button data-mv="-1" aria-label="Mover a la columna anterior" ${i===0?'disabled':''}>←</button><button data-mv="1" aria-label="Mover a la columna siguiente" ${i===3?'disabled':''}>→</button><button data-ed aria-label="Editar tarea">✎</button></span></div></article>`;
+}
+
+// eventos
+$('view').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){S.view=b.dataset.v;render()}});
+$('days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){S.day=+b.dataset.d;render()}});
+const board=$('board');
+board.addEventListener('click',e=>{
+  const cd=e.target.closest('.card');if(!cd||S.view==='inicio')return;const id=cd.dataset.id,D=dayState(S.day);
+  const mv=e.target.closest('[data-mv]');
+  if(mv){const i=COLS.findIndex(x=>x[0]===colOf(D,id))+ +mv.dataset.mv;if(COLS[i]){D.col[id]=COLS[i][0];render()}}
+  if(e.target.closest('[data-ed]'))openDlg(id);
+});
+board.addEventListener('change',e=>{const id=e.target.dataset.h;if(!id)return;const v=Math.max(0,parseFloat(String(e.target.value).replace(',','.'))||0);dayState(S.day).done[id]=v;render()});
+let dragId=null;
+board.addEventListener('dragstart',e=>{const cd=e.target.closest('.card');if(!cd||S.view==='inicio')return;dragId=cd.dataset.id;cd.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(_){}});
+board.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.drop,.drag').forEach(x=>x.classList.remove('drop','drag'))});
+board.addEventListener('dragover',e=>{const c=e.target.closest('.col');if(!c||!dragId)return;e.preventDefault();document.querySelectorAll('.col.drop').forEach(x=>x!==c&&x.classList.remove('drop'));c.classList.add('drop')});
+board.addEventListener('drop',e=>{const c=e.target.closest('.col');if(!c||!dragId)return;e.preventDefault();dayState(S.day).col[dragId]=c.dataset.col;dragId=null;render()});
+function fitNote(){const n=$('note');n.style.height='auto';n.style.height=Math.max(130,n.scrollHeight+2)+'px'}
+$('note').addEventListener('input',e=>{dayState(S.day).note=e.target.value;fitNote();save()});
+
+// diálogo de tarea
+const dlg=$('dlg');let editing=null;
+$('fWho').innerHTML=Object.keys(PEOPLE).map(p=>`<option>${esc(p)}</option>`).join('');
+function openDlg(id){
+  editing=id||null;const t=S.tasks.find(x=>x.id===id)||{id:'',el:'',t:'',who:'Juan Clemente',est:1,dep:'',ex:0,exd:S.day};
+  $('dlgT').textContent=id?'Editar tarea':'Nueva tarea';$('fDel').style.display=id?'':'none';
+  $('fId').value=t.id;$('fEl').value=t.el;$('fT').value=t.t;$('fWho').value=t.who;$('fEst').value=t.est;$('fEx').value=t.ex||'';$('fExd').value=t.exd||1;$('fDep').value=t.dep==='—'?'':t.dep;
+  $('els').innerHTML=[...new Set(S.tasks.map(x=>x.el))].map(x=>`<option value="${esc(x)}">`).join('');
+  dlg.showModal();
+}
+$('addBtn').addEventListener('click',()=>openDlg());
+$('fCancel').addEventListener('click',()=>dlg.close());
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const old=S.tasks.find(x=>x.id===editing)||{};
+  const n={...old,id:$('fId').value.trim(),el:$('fEl').value.trim(),t:$('fT').value.trim(),who:$('fWho').value,est:Math.max(0,parseFloat($('fEst').value)||0),ex:Math.max(0,parseFloat($('fEx').value)||0),exd:Math.min(5,Math.max(1,parseInt($('fExd').value)||1)),dep:$('fDep').value.trim()||'—'};
+  if(!n.id)return;
+  if(S.tasks.some(x=>x.id===n.id&&x.id!==editing)){$('fId').setCustomValidity('Ya existe una tarea con ese ID');$('fId').reportValidity();return}
+  if(editing){const i=S.tasks.findIndex(x=>x.id===editing);S.tasks[i]=n;if(editing!==n.id)for(const D of Object.values(S.days)){if(D.col[editing]){D.col[n.id]=D.col[editing];delete D.col[editing]}if(D.done[editing]!=null){D.done[n.id]=D.done[editing];delete D.done[editing]}}}
+  else S.tasks.push(n);
+  dlg.close();render();
+});
+$('fId').addEventListener('input',e=>e.target.setCustomValidity(''));
+let armed=false;
+$('fDel').addEventListener('click',e=>{
+  if(!armed){armed=true;e.target.textContent='Pulsa otra vez para eliminar';setTimeout(()=>{armed=false;e.target.textContent='Eliminar tarea'},3000);return}
+  armed=false;e.target.textContent='Eliminar tarea';
+  S.tasks=S.tasks.filter(x=>x.id!==editing);for(const D of Object.values(S.days)){delete D.col[editing];delete D.done[editing]}
+  dlg.close();render();
+});
+
+// guardar / cargar
+const dlg2=$('dlg2');
+$('dataBtn').addEventListener('click',()=>{$('json').value=JSON.stringify(S);$('msg').textContent='';dlg2.showModal()});
+$('close2').addEventListener('click',()=>dlg2.close());
+$('copy').addEventListener('click',async()=>{$('json').select();try{await navigator.clipboard.writeText($('json').value);$('msg').textContent='Copiado. Pásalo al equipo por el chat del grupo.'}catch(_){$('msg').textContent='No se pudo copiar automáticamente: el texto está seleccionado, usa Ctrl+C.'}});
+$('load2').addEventListener('click',()=>{try{const x=JSON.parse($('json').value);if(!Array.isArray(x.tasks)||!x.days)throw 0;S=x;S.day=S.day||1;render();$('msg').textContent='Tablero cargado.'}catch(_){$('msg').textContent='El texto no es un tablero válido.'}});
+let armed2=false;
+$('reset').addEventListener('click',e=>{
+  if(!armed2){armed2=true;e.target.textContent='Pulsa otra vez: se borra todo';setTimeout(()=>{armed2=false;e.target.textContent='Volver al Sprint original'},3000);return}
+  armed2=false;S=fresh();render();$('json').value=JSON.stringify(S);e.target.textContent='Volver al Sprint original';$('msg').textContent='Tablero reiniciado.'});
+
+render();
+}
+</script>
+</body>
+</html>
